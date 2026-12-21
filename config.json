@@ -22,7 +22,7 @@
     "multipv": 1,
     "max_depth": 28,
     "max_time_sec": 2.5,
-    "target_elo": null
+    "target_elo": 2500
   },
   "lc0": {
     "enabled": true,

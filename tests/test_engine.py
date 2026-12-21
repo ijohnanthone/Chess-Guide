@@ -886,6 +886,8 @@ def test_select_elo_lines_is_deterministic_and_non_op() -> None:
     ]
     prof_500 = get_elo_profile(500)
     assert prof_500 is not None
+    prof_2500 = get_elo_profile(2500)
+    assert prof_2500 is not None and prof_2500.uci_elo == 2500 and prof_2500.depth == 18
     pick_a = select_elo_lines(board, lines, prof_500, max_display_lines=3)
     pick_b = select_elo_lines(board, lines, prof_500, max_display_lines=3)
     assert pick_a == pick_b

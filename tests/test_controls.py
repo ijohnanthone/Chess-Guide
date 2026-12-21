@@ -110,14 +110,21 @@ def test_floating_control_bar_cycles_elo_presets(qapp: QApplication) -> None:
     emitted: list[int | None] = []
     bar.elo_changed.connect(emitted.append)
 
-    assert bar.target_elo is None
-    assert bar._elo_btn.text() == "Max"
+    assert bar.target_elo == 2500
+    assert bar._elo_btn.text() == "2500"
 
-    for expected in (500, 800, 1000, 1500, 2000, None):
+    for expected in (500, 800, 1000, 1500, 2000, 2500):
         bar._elo_btn.click()
         assert bar.target_elo == expected
-        expected_label = "Max" if expected is None else str(expected)
-        assert bar._elo_btn.text() == expected_label
+        assert bar._elo_btn.text() == str(expected)
 
-    assert emitted == [500, 800, 1000, 1500, 2000, None]
+    assert emitted == [500, 800, 1000, 1500, 2000, 2500]
+
+    # Right-click toggles Max+ (None) <-> 2500.
+    bar._elo_btn.right_clicked.emit()
+    assert bar.target_elo is None
+    assert bar._elo_btn.text() == "Max+"
+    bar._elo_btn.right_clicked.emit()
+    assert bar.target_elo == 2500
+    assert bar._elo_btn.text() == "2500"
     bar.close()

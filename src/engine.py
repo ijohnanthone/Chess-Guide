@@ -129,6 +129,17 @@ ELO_PROFILES: dict[int, EloProfile] = {
         max_cp_loss=35,
         uci_elo=2000,
     ),
+    2500: EloProfile(
+        elo=2500,
+        depth=18,
+        nodes=80000,
+        max_time_sec=1.20,
+        candidate_multipv=2,
+        target_cp_loss=3.0,
+        sigma_cp=10.0,
+        max_cp_loss=18,
+        uci_elo=2500,
+    ),
 }
 
 

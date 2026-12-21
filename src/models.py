@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-ELO_PRESETS: tuple[int | None, ...] = (500, 800, 1000, 1500, 2000, None)
+ELO_PRESETS: tuple[int, ...] = (500, 800, 1000, 1500, 2000, 2500)
 
 
 class AnalysisTier(str, Enum):

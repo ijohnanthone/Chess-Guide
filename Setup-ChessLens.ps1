@@ -116,6 +116,26 @@ try {
         Write-Host "[3/3] Lc0 GPU engine and weights already installed." -ForegroundColor Green
     }
 
+    # 4. Create branded ChessLens shortcut with app logo icon
+    $IcoPath = Join-Path $Root "assets\chesslens.ico"
+    $VbsPath = Join-Path $Root "Start-ChessLens.vbs"
+    $LnkPath = Join-Path $Root "ChessLens.lnk"
+    if ((Test-Path $IcoPath) -and (Test-Path $VbsPath)) {
+        try {
+            $wsh = New-Object -ComObject WScript.Shell
+            $sc = $wsh.CreateShortcut($LnkPath)
+            $sc.TargetPath = "wscript.exe"
+            $sc.Arguments = "`"$VbsPath`""
+            $sc.WorkingDirectory = $Root
+            $sc.IconLocation = "$IcoPath,0"
+            $sc.Description = "Launch ChessLens"
+            $sc.Save()
+            Write-Host "[4/4] Created ChessLens shortcut icon." -ForegroundColor Green
+        } catch {
+            Write-Warning "Could not create shortcut icon: $_"
+        }
+    }
+
     Write-Host "Ready! Launching ChessLens..." -ForegroundColor Cyan
 } finally {
     Pop-Location

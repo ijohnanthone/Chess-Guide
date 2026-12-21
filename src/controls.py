@@ -63,6 +63,19 @@ def _apply_no_activate_style(hwnd: int) -> bool:
         return False
 
 
+class _EloButton(QPushButton):
+    """Non-activating button supporting left-click cycling and right-click toggle."""
+
+    right_clicked = Signal()
+
+    def mousePressEvent(self, event: object) -> None:  # type: ignore[override]
+        if event.button() == Qt.MouseButton.RightButton:  # type: ignore[attr-defined]
+            self.right_clicked.emit()
+            event.accept()  # type: ignore[attr-defined]
+            return
+        super().mousePressEvent(event)  # type: ignore[arg-type]
+
+
 class FloatingControlBar(QWidget):
     """Draggable dark mini toolbar excluded from screen capture on Windows."""
 
@@ -71,6 +84,7 @@ class FloatingControlBar(QWidget):
     scan_clicked = Signal()
     flip_turn_clicked = Signal()
     elo_changed = Signal(object)  # int | None
+    max_plus_toggled = Signal()
     toggle_threat_clicked = Signal()
     toggle_line_clicked = Signal()
     toggle_overlay_clicked = Signal()
@@ -86,7 +100,7 @@ class FloatingControlBar(QWidget):
         self._overlay_visible: bool = True
         self._show_threat: bool = True
         self._show_pv_line: bool = False
-        self._target_elo: int | None = None
+        self._target_elo: int | None = 2500
 
         self.setWindowFlags(
             Qt.WindowType.FramelessWindowHint
@@ -172,6 +186,11 @@ class FloatingControlBar(QWidget):
                 border-color: rgba(251, 191, 36, 220);
                 color: #fefce8;
             }
+            QPushButton#eloBtn[maxPlus="true"] {
+                background-color: rgba(124, 58, 237, 210);
+                border-color: rgba(196, 181, 253, 240);
+                color: #f5f3ff;
+            }
             """
         )
 
@@ -215,12 +234,15 @@ class FloatingControlBar(QWidget):
             "Flip side to move (White/Black)",
             self.flip_turn_clicked.emit,
         )
-        self._elo_btn = self._make_button(
-            "Max",
-            "Cycle guide strength: 500 / 800 / 1000 / 1500 / 2000 / Max (Ctrl+Shift+S)",
-            self._on_elo_clicked,
-            object_name="eloBtn",
+        self._elo_btn = _EloButton("2500", self._container)
+        self._elo_btn.setObjectName("eloBtn")
+        self._elo_btn.setToolTip(
+            "Cycle guide strength: 500 / 800 / 1000 / 1500 / 2000 / 2500 (Ctrl+Shift+S)"
         )
+        self._elo_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._elo_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._elo_btn.clicked.connect(self._on_elo_clicked)
+        self._elo_btn.right_clicked.connect(self._on_elo_right_clicked)
         self._threat_btn = self._make_button(
             "Threat",
             "Toggle opponent threat radar arrow (Ctrl+Shift+E)",
@@ -335,18 +357,36 @@ class FloatingControlBar(QWidget):
 
     def _on_elo_clicked(self) -> None:
         try:
-            idx = ELO_PRESETS.index(self._target_elo)
+            idx = ELO_PRESETS.index(self._target_elo)  # type: ignore[arg-type]
         except ValueError:
             idx = len(ELO_PRESETS) - 1
         next_elo = ELO_PRESETS[(idx + 1) % len(ELO_PRESETS)]
         self.set_target_elo(next_elo)
         self.elo_changed.emit(next_elo)
 
+    def _on_elo_right_clicked(self) -> None:
+        new_elo: int | None = 2500 if self._target_elo is None else None
+        self.set_target_elo(new_elo)
+        self.elo_changed.emit(new_elo)
+        self.max_plus_toggled.emit()
+
     def set_target_elo(self, target_elo: int | None) -> None:
         self._target_elo = target_elo
-        label = "Max" if target_elo is None else str(target_elo)
+        if target_elo is None:
+            label = "Max+"
+            limited = False
+            max_plus = True
+        elif target_elo >= 2500:
+            label = str(target_elo)
+            limited = False
+            max_plus = False
+        else:
+            label = str(target_elo)
+            limited = True
+            max_plus = False
         self._elo_btn.setText(label)
-        self._elo_btn.setProperty("eloLimited", target_elo is not None)
+        self._elo_btn.setProperty("eloLimited", limited)
+        self._elo_btn.setProperty("maxPlus", max_plus)
         self._elo_btn.style().unpolish(self._elo_btn)
         self._elo_btn.style().polish(self._elo_btn)
 

@@ -21,3 +21,4 @@ assets/lc0/*.pb.gz
 Thumbs.db
 .DS_Store
 *.swp
+*.lnk

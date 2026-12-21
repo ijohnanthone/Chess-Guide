@@ -71,7 +71,12 @@ def configure_logging(log_path: str | Path = "chesslens.log") -> None:
 
 
 def _build_tray_icon() -> QIcon:
-    """Create a crisp built-in tray icon without requiring external assets."""
+    """Load assets/chesslens.ico when present, else draw a built-in tray icon."""
+    ico_path = Path("assets/chesslens.ico")
+    if ico_path.exists():
+        icon = QIcon(str(ico_path))
+        if not icon.isNull():
+            return icon
     size = 64
     pixmap = QPixmap(size, size)
     pixmap.fill(Qt.GlobalColor.transparent)
@@ -395,6 +400,7 @@ class _HotkeyBridge(QObject):
     toggle_threat = Signal()
     toggle_line = Signal()
     cycle_elo = Signal()
+    toggle_max_plus = Signal()
 
 
 class ChessLensApp(QObject):
@@ -493,6 +499,9 @@ class ChessLensApp(QObject):
         self._bridge.cycle_elo.connect(
             self.cycle_elo, Qt.ConnectionType.QueuedConnection
         )
+        self._bridge.toggle_max_plus.connect(
+            self.toggle_max_plus, Qt.ConnectionType.QueuedConnection
+        )
         self._hotkeys = HotkeyManager(
             on_toggle_overlay=self._bridge.toggle_overlay.emit,
             on_recalibrate=self._bridge.recalibrate.emit,
@@ -502,6 +511,7 @@ class ChessLensApp(QObject):
             on_toggle_threat=self._bridge.toggle_threat.emit,
             on_toggle_line=self._bridge.toggle_line.emit,
             on_cycle_elo=self._bridge.cycle_elo.emit,
+            on_toggle_max_plus=self._bridge.toggle_max_plus.emit,
         )
 
         # Build system tray UI
@@ -563,9 +573,9 @@ class ChessLensApp(QObject):
         elo_menu = menu.addMenu("Strength (Elo) (Ctrl+Shift+S)")
         self._elo_group = QActionGroup(elo_menu)
         self._elo_group.setExclusive(True)
-        self._elo_actions: dict[int | None, QAction] = {}
+        self._elo_actions: dict[int, QAction] = {}
         for elo in ELO_PRESETS:
-            label = "Max (Full Strength)" if elo is None else f"{elo} Elo"
+            label = f"{elo} Elo (Max)" if elo == 2500 else f"{elo} Elo"
             act = QAction(label, elo_menu)
             act.setCheckable(True)
             act.setChecked(self._config.stockfish.target_elo == elo)
@@ -827,21 +837,31 @@ class ChessLensApp(QObject):
         self._overlay.set_show_premove(new_enabled)
 
     def set_target_elo(self, target_elo: int | None) -> None:
-        if target_elo not in ELO_PRESETS:
-            target_elo = None
+        if target_elo is not None and target_elo not in ELO_PRESETS:
+            target_elo = 2500
         self._config = replace(
             self._config,
             stockfish=replace(self._config.stockfish, target_elo=target_elo),
         )
         self._save_config()
-        if target_elo in self._elo_actions:
+        if target_elo is None:
+            checked = self._elo_group.checkedAction()
+            if checked is not None:
+                self._elo_group.setExclusive(False)
+                checked.setChecked(False)
+                self._elo_group.setExclusive(True)
+        elif target_elo in self._elo_actions:
             self._elo_actions[target_elo].setChecked(True)
         self._controls.set_target_elo(target_elo)
         self._engine.set_target_elo(target_elo)
 
+    def toggle_max_plus(self) -> None:
+        new_elo: int | None = 2500 if self._config.stockfish.target_elo is None else None
+        self.set_target_elo(new_elo)
+
     def cycle_elo(self) -> None:
         try:
-            idx = ELO_PRESETS.index(self._config.stockfish.target_elo)
+            idx = ELO_PRESETS.index(self._config.stockfish.target_elo)  # type: ignore[arg-type]
         except ValueError:
             idx = len(ELO_PRESETS) - 1
         self.set_target_elo(ELO_PRESETS[(idx + 1) % len(ELO_PRESETS)])
@@ -902,6 +922,7 @@ class ChessLensApp(QObject):
 def main() -> None:
     configure_logging()
     app = QApplication(sys.argv)
+    app.setWindowIcon(_build_tray_icon())
     app.setQuitOnLastWindowClosed(False)
 
     lens = ChessLensApp(app)

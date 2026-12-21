@@ -17,6 +17,7 @@ HOTKEY_TOGGLE_LC0 = "<ctrl>+<shift>+l"
 HOTKEY_TOGGLE_THREAT = "<ctrl>+<shift>+e"
 HOTKEY_TOGGLE_LINE = "<ctrl>+<shift>+p"
 HOTKEY_CYCLE_ELO = "<ctrl>+<shift>+s"
+HOTKEY_TOGGLE_MAX_PLUS = "<ctrl>+<alt>+<shift>+x"
 
 Callback = Callable[[], None]
 ListenerFactory = Callable[[dict[str, Callback]], Any]
@@ -50,6 +51,7 @@ class HotkeyManager:
         on_toggle_threat: Callback | None = None,
         on_toggle_line: Callback | None = None,
         on_cycle_elo: Callback | None = None,
+        on_toggle_max_plus: Callback | None = None,
         listener_factory: ListenerFactory | None = None,
     ) -> None:
         self._listener_factory = listener_factory or _default_listener_factory
@@ -71,6 +73,10 @@ class HotkeyManager:
         if on_cycle_elo is not None:
             self._bindings[HOTKEY_CYCLE_ELO] = _safe_wrap(
                 "cycle_elo", on_cycle_elo
+            )
+        if on_toggle_max_plus is not None:
+            self._bindings[HOTKEY_TOGGLE_MAX_PLUS] = _safe_wrap(
+                "toggle_max_plus", on_toggle_max_plus
             )
         self._listener: Any | None = None
 

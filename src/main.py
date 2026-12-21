@@ -71,8 +71,8 @@ def configure_logging(log_path: str | Path = "chesslens.log") -> None:
 
 
 def _build_tray_icon() -> QIcon:
-    """Load assets/chesslens.ico when present, else draw a built-in tray icon."""
-    ico_path = Path("assets/chesslens.ico")
+    """Load assets/chesslens_logo.ico when present, else draw a built-in tray icon."""
+    ico_path = Path("assets/chesslens_logo.ico")
     if ico_path.exists():
         icon = QIcon(str(ico_path))
         if not icon.isNull():

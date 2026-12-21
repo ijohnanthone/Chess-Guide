@@ -117,7 +117,7 @@ try {
     }
 
     # 4. Create branded ChessLens shortcut with app logo icon
-    $IcoPath = Join-Path $Root "assets\chesslens.ico"
+    $IcoPath = Join-Path $Root "assets\chesslens_logo.ico"
     $VbsPath = Join-Path $Root "Start-ChessLens.vbs"
     $LnkPath = Join-Path $Root "ChessLens.lnk"
     if ((Test-Path $IcoPath) -and (Test-Path $VbsPath)) {

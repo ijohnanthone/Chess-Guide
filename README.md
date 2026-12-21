@@ -6,37 +6,29 @@ Lightweight background desktop chess analyzer tuned for an Intel Core i5 laptop 
 - **Board Recognition:** `chessimg2pos` pinned strictly to ONNX Runtime **CPU** (`CPUExecutionProvider`, no PyTorch) so it never competes with Lc0 for GPU VRAM.
 - **Dual-Engine Waterfall:**
   1. **≤ 7 pieces:** Local Syzygy tablebases (`chess.syzygy`) → Lichess Tablebase API fallback.
-  2. **Opening cache:** Local Polyglot `.bin` book → Lichess Cloud Eval API fallback.
-  3. **Stockfish 19 (CPU):** Streaming `multipv` analysis with thermal caps and auto-respawn recovery.
-  4. **Lc0 v0.32.1 (RTX GPU, optional):** Parallel `cuda-fp16` evaluation with WDL % and a dashed violet arrow whenever its #1 move disagrees with Stockfish #1.
+  2. **Opening cache:** Local Polyglot `.bin` book → Lichess Cloud Eval / ChessDB API fallback (opening moves ≤ 12).
+  3. **Stockfish 19 (CPU):** Depth-stabilized analysis with hysteresis, bound filtering, Elo strength presets (`500` / `800` / `1000` / `1500` / `2000` / `Max`), and auto-respawn recovery.
+  4. **Lc0 v0.32.1 (GPU, optional):** Parallel DirectML (`onnx-dml`) evaluation with neural WDL % and a dashed violet arrow whenever its #1 move disagrees with Stockfish #1.
 - **Overlay:** Frameless, click-through PySide6 overlay with Windows `WDA_EXCLUDEFROMCAPTURE` (`0x11`) protection and automatic capture-suppression fallback if unavailable or on Linux.
 
-## Setup
+## Quick Start (1-Click on Windows)
 
-1. **Dependencies** (already installed in `.venv` via `uv`):
+1. Clone this repository:
    ```powershell
-   uv sync --python 3.12
+   git clone https://github.com/ijohnanthone/Chess-Guide.git
+   cd Chess-Guide
    ```
-2. **Stockfish 19 (required for live engine analysis):**
-   Place `stockfish.exe` at:
-   ```
-   assets/stockfish/stockfish.exe
-   ```
-3. **Lc0 v0.32.1 (optional RTX GPU engine):**
-   Place `lc0.exe` and your network weights (a compact net fits comfortably on 4 GB VRAM laptops) at:
-   ```
-   assets/lc0/lc0.exe
-   assets/lc0/weights.pb.gz
-   ```
-   If either file is missing, ChessLens automatically degrades to Stockfish-only mode.
-4. **Optional Syzygy / Polyglot:**
-   Set `tablebase.local_syzygy_path` or `opening_book.polyglot_path` in `config.json`.
+2. Double-click **`Start-ChessLens.vbs`** (silent launch) or **`Start-ChessLens.bat`**.
 
-## Launch
+On the **first launch**, [Setup-ChessLens.ps1](Setup-ChessLens.ps1) runs automatically and:
+- Installs `uv` (if needed) and runs `uv sync --python 3.12` to create `.venv/`.
+- Downloads **Stockfish 19** (`stockfish-windows-x86-64-universal.zip`) into `assets/stockfish/stockfish.exe`.
+- Downloads **Lc0 v0.32.1 (`onnx-dml`)** + compact `t1-256x10-distilled-swa-2432500.pb.gz` weights into `assets/lc0/` (if Lc0 download fails, ChessLens gracefully falls back to Stockfish-only mode).
 
-```powershell
-uv run python -m src.main
-```
+Every launch after that skips setup and starts immediately.
+
+### Optional Syzygy / Polyglot
+Set `tablebase.local_syzygy_path` or `opening_book.polyglot_path` in `config.json`.
 
 ## Global Hotkeys
 
@@ -45,11 +37,14 @@ uv run python -m src.main
 | `Ctrl+Shift+H` | Show / Hide overlay |
 | `Ctrl+Shift+R` | Recalibrate chessboard region (DPI-aware) |
 | `Ctrl+Shift+T` | Flip side-to-move (White / Black) |
+| `Ctrl+Shift+S` | Cycle strength preset (`500` / `800` / `1000` / `1500` / `2000` / `Max`) |
 | `Ctrl+Shift+M` | Toggle MultiPV (`1` ↔ `3` lines) |
+| `Ctrl+Shift+E` | Toggle opponent threat radar arrow |
+| `Ctrl+Shift+P` | Toggle continuation line preview arrows |
 | `Ctrl+Shift+L` | Toggle Lc0 GPU engine on / off |
 
 ## Running Tests
 
 ```powershell
-uv run pytest -v
+.\.venv\Scripts\python.exe -m pytest -v
 ```

@@ -1,0 +1,56 @@
+{
+  "board_rect": {
+    "left": 601,
+    "top": 235,
+    "width": 719,
+    "height": 721,
+    "dpi_scale": 1.25
+  },
+  "orientation": "black",
+  "capture": {
+    "fps": 30,
+    "stable_frames_required": 2,
+    "stable_window_ms": 80,
+    "change_threshold": 2.5,
+    "single_square_threshold": 8.0,
+    "multi_square_threshold": 5.0
+  },
+  "stockfish": {
+    "binary_path": "assets/stockfish/stockfish.exe",
+    "threads": 6,
+    "hash_mb": 1024,
+    "multipv": 1,
+    "max_depth": 28,
+    "max_time_sec": 2.5,
+    "target_elo": null
+  },
+  "lc0": {
+    "enabled": true,
+    "binary_path": "assets/lc0/lc0.exe",
+    "weights_path": "assets/lc0/weights.pb.gz",
+    "backend": "onnx-dml",
+    "minibatch_size": 16,
+    "max_nodes": 6000,
+    "max_time_sec": 2.0
+  },
+  "tablebase": {
+    "local_syzygy_path": "",
+    "use_lichess_api_fallback": true,
+    "timeout_sec": 2.0
+  },
+  "opening_book": {
+    "polyglot_path": "",
+    "use_lichess_cloud_eval": true,
+    "timeout_sec": 2.0,
+    "use_chessdb": true,
+    "chessdb_timeout_sec": 0.8
+  },
+  "pondering": {
+    "enabled": true,
+    "ponder_threads": 6,
+    "ponder_max_time_sec": 12.0
+  },
+  "show_premove": true,
+  "show_threat": true,
+  "show_pv_line": true
+}

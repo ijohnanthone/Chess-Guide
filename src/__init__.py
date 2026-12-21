@@ -1,0 +1,1 @@
+"""ChessLens desktop chess analyzer."""

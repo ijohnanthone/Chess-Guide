@@ -1,0 +1,23 @@
+# Python & tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Runtime artifacts
+chesslens.log*
+games/
+
+# Engine binaries, DLLs & neural network weights (keep .gitkeep)
+assets/stockfish/*.exe
+assets/lc0/*.exe
+assets/lc0/*.dll
+assets/lc0/*.pb.gz
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+*.swp

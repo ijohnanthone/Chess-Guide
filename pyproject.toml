@@ -1,0 +1,31 @@
+[project]
+name = "chesslens"
+version = "0.1.0"
+description = "Lightweight background desktop chess analyzer with Stockfish 19 (CPU) + Lc0 (RTX GPU)"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "mss>=10.2",
+    "numpy",
+    "opencv-python",
+    "chessimg2pos",
+    "onnxruntime",
+    "python-chess",
+    "PySide6",
+    "pynput",
+    "httpx",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+]
+
+[project.scripts]
+chesslens = "src.main:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
